@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <title>විභාග ප්‍රතිඵල</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; text-align: center; padding: 20px; }
+        #app { background: white; padding: 20px; border-radius: 10px; max-width: 400px; margin: auto; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        input, select, button { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background: #004a99; color: white; cursor: pointer; }
+        #adminPanel { display: none; margin-top: 20px; padding: 15px; border: 2px dashed #004a99; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>ප්‍රතිඵල පද්ධතිය</h1>
+        <input type="text" id="indexNumber" placeholder="විභාග අංකය">
+        <button onclick="searchResult()">සෙවීම</button>
+        <div id="resultArea"></div>
+        <hr>
+        <button onclick="openAdmin()" style="background:#555;">ඇඩ්මින් පැනල්</button>
+    </div>
+
+    <div id="adminPanel">
+        <h3>ඇඩ්මින්</h3>
+        <input type="text" id="aIndex" placeholder="අංකය">
+        <input type="text" id="aSub" placeholder="විෂය">
+        <input type="text" id="aGrade" placeholder="සාමාර්ථය">
+        <button onclick="saveData()">සුරක්ෂිත කරන්න</button>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script>
+        const firebaseConfig = { /// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAM93CK69ssy4C3JivAuOZik5GL6y3xJpw",
+  authDomain: "exam-results-1edf2.firebaseapp.com",
+  projectId: "exam-results-1edf2",
+  storageBucket: "exam-results-1edf2.firebasestorage.app",
+  messagingSenderId: "461729861943",
+  appId: "1:461729861943:web:02e7b626b7b02d3dbb8ab2",
+  measurementId: "G-YVBB6SDQHC"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);/ };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        function openAdmin() {
+            let pass = prompt("මුරපදය ඇතුළත් කරන්න:");
+            if(pass === "1234") {
+                document.getElementById('adminPanel').style.display = 'block';
+            } else {
+                alert("වැරදි මුරපදයකි!");
+            }
+        }
+
+        function searchResult() {
+            let id = document.getElementById('indexNumber').value;
+            db.collection("results").doc(id).get().then(doc => {
+                if(doc.exists) {
+                    let d = doc.data();
+                    document.getElementById('resultArea').innerHTML = `විෂය: ${d.subject} <br> සාමාර්ථය: ${d.grade}`;
+                } else { alert("ප්‍රතිඵල හමු නොවීය."); }
+            });
+        }
+
+        function saveData() {
+            let id = document.getElementById('aIndex').value;
+            db.collection("results").doc(id).set({
+                subject: document.getElementById('aSub').value,
+                grade: document.getElementById('aGrade').value
+            }).then(() => alert("දත්ත සාර්ථකව සුරක්ෂිත විය!"));
+        }
+    </script>
+</body>
+</html>
